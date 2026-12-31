@@ -1,10 +1,11 @@
-name: Package CPM assets
+name: Package CPM assets and skin references
 
 on:
   push:
     paths:
       - 'DrunkenGoddess_UV_restaurado.cpmproject'
       - 'image.png'
+      - 'skins.zip'
       - '.github/workflows/package-cpm.yml'
   workflow_dispatch:
 
@@ -18,12 +19,20 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Upload CPM project and texture
+      - name: Extract reference skins
+        run: |
+          mkdir -p reference_skins
+          unzip -q skins.zip -d reference_skins
+          echo "Reference files:" >> "$GITHUB_STEP_SUMMARY"
+          find reference_skins -type f -printf '%P (%s bytes)\n' | sort >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload CPM project, texture, and references
         uses: actions/upload-artifact@v4
         with:
-          name: cpm-assets
+          name: cpm-assets-and-skin-references
           path: |
             DrunkenGoddess_UV_restaurado.cpmproject
             image.png
+            reference_skins/
           if-no-files-found: error
           retention-days: 1
